@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow: Excel → موقع → تحميل ملفات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#f8f4ed;font-family:'Cairo',sans-serif;padding:28px 18px 80px;}
+  h1{text-align:center;font-size:26px;color:#1c1a17;margin-bottom:4px;}
+  .sub{text-align:center;color:#7a7268;font-size:12px;margin-bottom:40px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;}
+  .section{margin-bottom:52px;}
+  .sec-title{font-size:18px;font-weight:900;color:#1c1a17;margin-bottom:6px;border-right:5px solid #9c7c2e;padding-right:14px;}
+  .sec-desc{font-size:13.5px;color:#4a4540;margin-bottom:14px;padding-right:20px;line-height:1.7;}
+  .func-box{background:#fff8e8;border:1.5px solid #c9a84c;border-radius:10px;padding:14px 18px;margin-top:14px;font-size:14px;color:#1c1a17;}
+  .func-box strong{color:#9c7c2e;display:block;margin-bottom:5px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .warn-box{background:#fdf0f0;border-right:4px solid #8b2020;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:13.5px;}
+  .warn-box strong{color:#8b2020;display:block;margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+  .tip-box{background:#edf5f0;border-right:4px solid #1e5c3a;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:13.5px;}
+  .tip-box strong{color:#1e5c3a;display:block;margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+  hr{border:none;border-top:2px dashed #cfc8ba;margin:44px 0;}
+  svg{display:block;margin:0 auto;direction:ltr;}
+  .step-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+  .step-table th{background:#1c1a17;color:#c9a84c;padding:10px 12px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .step-table td{padding:11px 12px;border-bottom:1px solid #cfc8ba;vertical-align:top;}
+  .step-table tr:nth-child(even) td{background:#fff;}
+  .step-table tr:nth-child(odd) td{background:#f8f4ed;}
+  .step-table .step-num{background:#1a3a6b;color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;flex-shrink:0;}
+  .where-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:#9c7c2e;letter-spacing:1px;display:block;margin-bottom:4px;}
+  .why-tag{font-size:12px;color:#7a7268;display:block;margin-top:5px;padding-right:10px;border-right:2px solid #cfc8ba;}
+  code{font-family:'JetBrains Mono',monospace;background:#ede8de;padding:2px 6px;border-radius:4px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<h1>Flow الشغل الحقيقي</h1>
+<div class="sub">Excel رقم الطلب → موقع الشغل → بحث → تحميل ملفات محددة</div>
+
+<!-- ══════════ OVERVIEW DIAGRAM ══════════ -->
+<div class="section">
+  <div class="sec-title">🗺 الصورة الكاملة للـ Flow</div>
+  <div class="sec-desc">قبل ما نشرح التفاصيل، خليك تشوف الـ Flow كامل من البداية للنهاية</div>
+
+  <svg width="700" height="740" viewBox="0 0 700 740">
+    <defs>
+      <marker id="m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#9c7c2e"/></marker>
+      <marker id="m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1e5c3a"/></marker>
+      <filter id="s1"><feDropShadow dx="1" dy="2" stdDeviation="2.5" flood-opacity="0.10"/></filter>
+    </defs>
+
+    <!-- ── PHASE A: Variables ── -->
+    <rect x="60" y="10" width="580" height="58" rx="11" fill="#1c1a17" filter="url(#s1)"/>
+    <text x="350" y="30" text-anchor="middle" fill="#c9a84c" font-family="JetBrains Mono" font-size="9" letter-spacing="2">PHASE 0 — VARIABLES SETUP</text>
+    <text x="350" y="48" text-anchor="middle" fill="#e8e2d8" font-family="JetBrains Mono" font-size="10">%ExcelPath%  %SheetName%  %RowNumber%  %SiteURL%  %SaveFolder%</text>
+    <line x1="350" y1="68" x2="350" y2="90" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- ── PHASE B: Excel ── -->
+    <rect x="40" y="92" width="620" height="12" rx="4" fill="#1e5c3a" opacity="0.3"/>
+    <text x="350" y="103" text-anchor="middle" fill="#1e5c3a" font-family="JetBrains Mono" font-size="8" letter-spacing="2">PHASE A — EXCEL</text>
+
+    <!-- B1: Launch Excel -->
+    <rect x="140" y="110" width="420" height="50" rx="9" fill="#edf5f0" stroke="#1e5c3a" stroke-width="2" filter="url(#s1)"/>
+    <text x="350" y="128" text-anchor="middle" fill="#1e5c3a" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 1</text>
+    <text x="350" y="148" text-anchor="middle" fill="#1e5c3a" font-family="Cairo" font-size="14" font-weight="700">Launch Excel → افتح %ExcelPath%</text>
+    <line x1="350" y1="160" x2="350" y2="180" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- B2: Read Cell -->
+    <rect x="140" y="182" width="420" height="60" rx="9" fill="#edf5f0" stroke="#1e5c3a" stroke-width="2.5" filter="url(#s1)"/>
+    <text x="350" y="200" text-anchor="middle" fill="#1e5c3a" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 2 — KEY</text>
+    <text x="350" y="218" text-anchor="middle" fill="#1e5c3a" font-family="Cairo" font-size="14" font-weight="700">Read from Excel worksheet</text>
+    <rect x="220" y="228" width="260" height="8" rx="3" fill="#1e5c3a" opacity="0.2"/>
+    <text x="350" y="235" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="9">Column: A · Row: %RowNumber% → %ServiceNumber%</text>
+    <line x1="350" y1="242" x2="350" y2="262" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- B3: Close Excel -->
+    <rect x="140" y="264" width="420" height="50" rx="9" fill="#fdf0f0" stroke="#8b2020" stroke-width="2" filter="url(#s1)"/>
+    <text x="350" y="282" text-anchor="middle" fill="#8b2020" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 3</text>
+    <text x="350" y="302" text-anchor="middle" fill="#8b2020" font-family="Cairo" font-size="14" font-weight="700">Close Excel — Do not save</text>
+    <line x1="350" y1="314" x2="350" y2="334" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- ── PHASE C: Browser + Search ── -->
+    <rect x="40" y="336" width="620" height="12" rx="4" fill="#1a3a6b" opacity="0.3"/>
+    <text x="350" y="347" text-anchor="middle" fill="#1a3a6b" font-family="JetBrains Mono" font-size="8" letter-spacing="2">PHASE B — BROWSER + SEARCH</text>
+
+    <!-- C1: Launch Chrome -->
+    <rect x="140" y="354" width="420" height="50" rx="9" fill="#eef2f9" stroke="#1a3a6b" stroke-width="2" filter="url(#s1)"/>
+    <text x="350" y="372" text-anchor="middle" fill="#1a3a6b" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 4</text>
+    <text x="350" y="392" text-anchor="middle" fill="#1a3a6b" font-family="Cairo" font-size="14" font-weight="700">Launch Chrome → %SiteURL%</text>
+    <line x1="350" y1="404" x2="350" y2="424" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- C2: Populate Search -->
+    <rect x="140" y="426" width="420" height="60" rx="9" fill="#eaf5f3" stroke="#1a7a6e" stroke-width="2.5" filter="url(#s1)"/>
+    <text x="350" y="444" text-anchor="middle" fill="#1a7a6e" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 5 — KEY</text>
+    <text x="350" y="462" text-anchor="middle" fill="#1a7a6e" font-family="Cairo" font-size="14" font-weight="700">Populate text field → خانة البحث</text>
+    <rect x="200" y="472" width="300" height="8" rx="3" fill="#1a7a6e" opacity="0.2"/>
+    <text x="350" y="479" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="9">Text: %ServiceNumber%  (الرقم من Excel)</text>
+    <line x1="350" y1="486" x2="350" y2="506" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- C3: Click Search -->
+    <rect x="140" y="508" width="420" height="50" rx="9" fill="#f2eef8" stroke="#4a1a6b" stroke-width="2" filter="url(#s1)"/>
+    <text x="350" y="526" text-anchor="middle" fill="#4a1a6b" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 6</text>
+    <text x="350" y="546" text-anchor="middle" fill="#4a1a6b" font-family="Cairo" font-size="14" font-weight="700">Click → زرار البحث / Enter</text>
+    <line x1="350" y1="558" x2="350" y2="578" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- C4: Wait Results -->
+    <rect x="140" y="580" width="420" height="50" rx="9" fill="#edf5f0" stroke="#1e5c3a" stroke-width="2" filter="url(#s1)"/>
+    <text x="350" y="598" text-anchor="middle" fill="#1e5c3a" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 7</text>
+    <text x="350" y="618" text-anchor="middle" fill="#1e5c3a" font-family="Cairo" font-size="14" font-weight="700">Wait for page to load (صفحة النتائج)</text>
+    <line x1="350" y1="630" x2="350" y2="650" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m1)"/>
+
+    <!-- ── PHASE D: Download ── -->
+    <rect x="40" y="652" width="620" height="12" rx="4" fill="#9c7c2e" opacity="0.4"/>
+    <text x="350" y="663" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="8" letter-spacing="2">PHASE C — DOWNLOAD FILES</text>
+
+    <!-- Download boxes side by side -->
+    <rect x="80" y="670" width="180" height="58" rx="9" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2.5" filter="url(#s1)"/>
+    <text x="170" y="688" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="8" letter-spacing="1">STEP 8</text>
+    <text x="170" y="705" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="12" font-weight="700">Click الملف الأول</text>
+    <text x="170" y="720" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="8">باسم محدد</text>
+
+    <rect x="275" y="670" width="150" height="58" rx="9" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2" filter="url(#s1)"/>
+    <text x="350" y="688" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="8" letter-spacing="1">STEP 9</text>
+    <text x="350" y="705" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="12" font-weight="700">Click الملف الثاني</text>
+    <text x="350" y="720" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="8">باسم محدد</text>
+
+    <rect x="440" y="670" width="180" height="58" rx="9" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2" filter="url(#s1)"/>
+    <text x="530" y="688" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="8" letter-spacing="1">STEP 10</text>
+    <text x="530" y="705" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="12" font-weight="700">... ملفات تانية</text>
+    <text x="530" y="720" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="8">نفس الأسلوب</text>
+
+    <!-- Merge & Wait -->
+    <line x1="170" y1="728" x2="170" y2="742" stroke="#9c7c2e" stroke-width="2"/>
+    <line x1="350" y1="728" x2="350" y2="742" stroke="#9c7c2e" stroke-width="2"/>
+    <line x1="530" y1="728" x2="530" y2="742" stroke="#9c7c2e" stroke-width="2"/>
+    <line x1="170" y1="742" x2="530" y2="742" stroke="#9c7c2e" stroke-width="2"/>
+
+    <!-- END -->
+    <rect x="200" y="738" width="300" height="0" rx="0" fill="none"/>
+    <ellipse cx="350" cy="742" rx="0" ry="0" fill="none"/>
+    <rect x="180" y="742" width="340" height="0" rx="0"/>
+
+    <!-- Final result box -->
+    <rect x="140" y="742" width="420" height="0" rx="0"/>
+  </svg>
+
+  <!-- Continue diagram for last steps -->
+  <svg width="700" height="200" viewBox="0 0 700 200" style="margin-top:-20px;">
+    <defs>
+      <marker id="m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#9c7c2e"/></marker>
+    </defs>
+    <line x1="350" y1="10" x2="350" y2="32" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m3)"/>
+
+    <!-- Wait for downloads -->
+    <rect x="140" y="34" width="420" height="50" rx="9" fill="#eaf5f3" stroke="#1a7a6e" stroke-width="2.5"/>
+    <text x="350" y="52" text-anchor="middle" fill="#1a7a6e" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 11</text>
+    <text x="350" y="72" text-anchor="middle" fill="#1a7a6e" font-family="Cairo" font-size="14" font-weight="700">Wait for files — استنى التحميل ينتهي</text>
+    <line x1="350" y1="84" x2="350" y2="104" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m3)"/>
+
+    <!-- Move Files -->
+    <rect x="140" y="106" width="420" height="50" rx="9" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2.5"/>
+    <text x="350" y="124" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="9" letter-spacing="1">STEP 12</text>
+    <text x="350" y="144" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="14" font-weight="700">Move Files → %SaveFolder% + Close Chrome</text>
+    <line x1="350" y1="156" x2="350" y2="170" stroke="#9c7c2e" stroke-width="2"/>
+
+    <!-- DONE -->
+    <rect x="200" y="168" width="300" height="26" rx="8" fill="#1e5c3a"/>
+    <text x="350" y="186" text-anchor="middle" fill="#fff" font-family="Cairo" font-size="13" font-weight="700">✅ الملفات محفوظة في %SaveFolder%</text>
+  </svg>
+</div>
+
+<hr>
+
+<!-- ══════════ STEP-BY-STEP TABLE ══════════ -->
+<div class="section">
+  <div class="sec-title">📋 كل خطوة بالتفصيل — فين وإيه وليه</div>
+
+  <table class="step-table">
+    <tr>
+      <th style="width:46px;">#</th>
+      <th>الـ Action</th>
+      <th>فين تلاقيه في PAD</th>
+      <th>إيه بتكتب / بتضبط</th>
+    </tr>
+
+    <!-- STEP 0 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#1c1a17;">0</div></td>
+      <td>
+        <strong>Set Variables</strong>
+        <span class="why-tag">كل القيم الثابتة في مكان واحد — لو احتجت تغيّر مسار الملف أو الموقع، بتغيّره هنا بس</span>
+      </td>
+      <td><span class="where-tag">Variables → Set Variable</span>أضفها واحدة واحدة</td>
+      <td>
+        <code>%ExcelPath%</code> = مسار ملف Excel الكامل<br>
+        <code>%RowNumber%</code> = رقم الصف (مثلاً 2)<br>
+        <code>%SiteURL%</code> = رابط موقع الشغل<br>
+        <code>%SaveFolder%</code> = <code>C:\AutoFiles\Downloads</code>
+      </td>
+    </tr>
+
+    <!-- STEP 1 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num">1</div></td>
+      <td>
+        <strong>Launch Excel</strong>
+        <span class="why-tag">بيفتح الملف عشان نقرأ منه الرقم</span>
+      </td>
+      <td><span class="where-tag">Excel → Launch Excel</span>افتح نافذة الإعداد</td>
+      <td>
+        <strong>Launch Excel and open document:</strong><br>
+        <code>%ExcelPath%</code><br>
+        Make instance visible: <strong>No</strong> (مش محتاج يظهر)
+      </td>
+    </tr>
+
+    <!-- STEP 2 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#1e5c3a;">2</div></td>
+      <td>
+        <strong>Read from Excel worksheet</strong>
+        <span class="why-tag">ده قلب الـ Flow — بياخد الرقم من الخلية المحددة</span>
+      </td>
+      <td><span class="where-tag">Excel → Read from Excel worksheet</span></td>
+      <td>
+        <strong>Excel instance:</strong> %ExcelInstance%<br>
+        <strong>Retrieve:</strong> The value of a single cell<br>
+        <strong>Column:</strong> A (أو العمود اللي فيه الرقم)<br>
+        <strong>Row:</strong> <code>%RowNumber%</code><br>
+        <strong>Store in:</strong> <code>%ServiceNumber%</code>
+      </td>
+    </tr>
+
+    <!-- STEP 3 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#8b2020;">3</div></td>
+      <td>
+        <strong>Close Excel</strong>
+        <span class="why-tag">خلصنا من Excel — نقفله عشان ما يفضلش مفتوح</span>
+      </td>
+      <td><span class="where-tag">Excel → Close Excel</span></td>
+      <td>
+        <strong>Before closing:</strong> Do not save<br>
+        (احنا بس قرأنا، ما عدّلناش)
+      </td>
+    </tr>
+
+    <!-- STEP 4 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num">4</div></td>
+      <td>
+        <strong>Launch Chrome</strong>
+        <span class="why-tag">بيفتح المتصفح ويروح لموقع الشغل</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Launch new Chrome</span></td>
+      <td>
+        <strong>Initial URL:</strong> <code>%SiteURL%</code><br>
+        <strong>Window state:</strong> Maximized<br>
+        <strong>Store in:</strong> <code>%Browser%</code>
+      </td>
+    </tr>
+
+    <!-- STEP 5 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#1a7a6e;">5</div></td>
+      <td>
+        <strong>Wait for page to load</strong>
+        <span class="why-tag">ضروري — لو مستنيناش هيحاول يكتب في خانة مش اتحمّلت</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Wait for web page to load</span></td>
+      <td>Browser instance: <code>%Browser%</code></td>
+    </tr>
+
+    <!-- STEP 6 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#1a7a6e;">6</div></td>
+      <td>
+        <strong>Populate text field — خانة البحث</strong>
+        <span class="why-tag">بيكتب رقم الطلب في خانة البحث — بديل الـ Ctrl+C / Ctrl+V</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Populate text field on web page</span></td>
+      <td>
+        <strong>Web browser instance:</strong> <code>%Browser%</code><br>
+        <strong>UI Element:</strong> اضغط "Add UI Element" وحوّم على خانة البحث في الموقع ثم <code>Ctrl+Click</code><br>
+        <strong>Text:</strong> <code>%ServiceNumber%</code>
+        <span class="why-tag">مش محتاج Copy/Paste — PAD بيكتب الرقم مباشرة في الخانة</span>
+      </td>
+    </tr>
+
+    <!-- STEP 7 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#4a1a6b;">7</div></td>
+      <td>
+        <strong>Click → زرار البحث</strong>
+        <span class="why-tag">بيضغط البحث بعد ما كتب الرقم</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Click link on web page</span></td>
+      <td>
+        <strong>UI Element:</strong> حوّم على زرار البحث أو Search ثم <code>Ctrl+Click</code><br>
+        <strong>Click type:</strong> Left click<br><br>
+        <em>بديل:</em> لو الموقع بيقبل Enter، استخدم:<br>
+        <code>Send Keys → {Return}</code>
+      </td>
+    </tr>
+
+    <!-- STEP 8 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#1e5c3a;">8</div></td>
+      <td>
+        <strong>Wait for results page</strong>
+        <span class="why-tag">استنى صفحة النتائج تكمل تحميلها قبل ما تدور على الملفات</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Wait for web page to load</span></td>
+      <td>Browser instance: <code>%Browser%</code></td>
+    </tr>
+
+    <!-- STEP 9 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#9c7c2e;">9</div></td>
+      <td>
+        <strong>Click → رابط الملف الأول (باسمه)</strong>
+        <span class="why-tag">بيضغط على الملف المحدد باسمه في الصفحة</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Click link on web page</span></td>
+      <td>
+        <strong>UI Element:</strong> حوّم على رابط اسم الملف الأول في الصفحة ثم <code>Ctrl+Click</code><br>
+        <strong>ملاحظة:</strong> لو الأسماء ثابتة — الـ UI Element هيتعرف عليهم. لو بتتغير — شوف الملاحظة تحت.
+      </td>
+    </tr>
+
+    <!-- STEP 10 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#9c7c2e;">10</div></td>
+      <td>
+        <strong>Wait 3 seconds + Click الملف الثاني</strong>
+        <span class="why-tag">انتظار بسيط بين كل تحميل عشان المتصفح ما يتخنقش</span>
+      </td>
+      <td><span class="where-tag">Flow control → Wait ثم Click مرة تانية</span></td>
+      <td>
+        Wait: 3 seconds<br>
+        ثم نفس الخطوة 9 للملف الثاني
+      </td>
+    </tr>
+
+    <!-- STEP 11 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#1a7a6e;">11</div></td>
+      <td>
+        <strong>Wait for file(s) — استنى التحميل</strong>
+        <span class="why-tag">بيستنى الملف يظهر في Downloads قبل ما ينقله</span>
+      </td>
+      <td><span class="where-tag">File → Wait for file</span></td>
+      <td>
+        <strong>File path:</strong> <code>C:\Users\%Username%\Downloads\*.pdf</code><br>
+        (غيّر الامتداد حسب نوع الملف)<br>
+        <strong>Timeout:</strong> 60 seconds
+      </td>
+    </tr>
+
+    <!-- STEP 12 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#9c7c2e;">12</div></td>
+      <td>
+        <strong>Get Files + Move Files</strong>
+        <span class="why-tag">بياخد الملف من Downloads ويحطه في المجلد المحدد</span>
+      </td>
+      <td><span class="where-tag">Folder → Get files in folder ثم File → Move file(s)</span></td>
+      <td>
+        Get files: Downloads folder · Filter: نوع الملف · Sort: Date desc<br>
+        Move: <code>%Files[0]%</code> → <code>%SaveFolder%\%ServiceNumber%\</code>
+        <span class="why-tag">بنعمل مجلد باسم رقم الطلب عشان كل رقم ملفاته في مكان منظم</span>
+      </td>
+    </tr>
+
+    <!-- STEP 13 -->
+    <tr>
+      <td style="text-align:center;"><div class="step-num" style="background:#8b2020;">13</div></td>
+      <td>
+        <strong>Close Chrome</strong>
+        <span class="why-tag">خلصنا — نقفل المتصفح</span>
+      </td>
+      <td><span class="where-tag">Browser Automation → Close web browser</span></td>
+      <td>Browser instance: <code>%Browser%</code></td>
+    </tr>
+  </table>
+</div>
+
+<hr>
+
+<!-- ══════════ EXCEL READ DETAIL ══════════ -->
+<div class="section">
+  <div class="sec-title">📊 تفصيل خطوة قراءة Excel — الأهم في الـ Flow</div>
+
+  <svg width="700" height="280" viewBox="0 0 700 280">
+    <defs>
+      <marker id="m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1e5c3a"/></marker>
+    </defs>
+
+    <!-- Excel file visual -->
+    <rect x="20" y="30" width="200" height="200" rx="10" fill="#edf5f0" stroke="#1e5c3a" stroke-width="2"/>
+    <text x="120" y="58" text-anchor="middle" fill="#1e5c3a" font-family="Cairo" font-size="13" font-weight="700">ملف Excel</text>
+
+    <!-- Column headers -->
+    <rect x="30" y="68" width="80" height="28" rx="4" fill="#1e5c3a"/>
+    <text x="70" y="87" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="12" font-weight="700">A</text>
+    <rect x="115" y="68" width="95" height="28" rx="4" fill="#1e5c3a" opacity="0.5"/>
+    <text x="162" y="87" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="12">B</text>
+
+    <!-- Row 1 (header) -->
+    <rect x="30" y="100" width="180" height="24" rx="0" fill="#ede8de"/>
+    <text x="70" y="116" text-anchor="middle" fill="#7a7268" font-family="Cairo" font-size="11">رقم الطلب</text>
+    <text x="162" y="116" text-anchor="middle" fill="#7a7268" font-family="Cairo" font-size="11">التاريخ</text>
+
+    <!-- Row 2 - TARGET -->
+    <rect x="30" y="124" width="80" height="26" rx="4" fill="#c9a84c" opacity="0.3"/>
+    <rect x="30" y="124" width="80" height="26" rx="4" fill="none" stroke="#9c7c2e" stroke-width="2.5"/>
+    <text x="70" y="141" text-anchor="middle" fill="#1c1a17" font-family="JetBrains Mono" font-size="13" font-weight="700">TK-00142</text>
+    <rect x="115" y="124" width="95" height="26" rx="0" fill="#f8f4ed"/>
+    <text x="162" y="141" text-anchor="middle" fill="#7a7268" font-family="Cairo" font-size="11">2025-07-01</text>
+
+    <!-- Target label -->
+    <text x="70" y="166" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="9">Row: %RowNumber% = 2</text>
+    <text x="70" y="179" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="9">Column: A</text>
+
+    <!-- Row 3+ -->
+    <rect x="30" y="154" width="80" height="22" rx="0" fill="#f8f4ed"/>
+    <text x="70" y="169" text-anchor="middle" fill="#cfc8ba" font-family="JetBrains Mono" font-size="11">TK-00143</text>
+    <rect x="30" y="178" width="80" height="22" rx="0" fill="#f8f4ed"/>
+    <text x="70" y="193" text-anchor="middle" fill="#cfc8ba" font-family="JetBrains Mono" font-size="11">TK-00144</text>
+    <text x="120" y="230" text-anchor="middle" fill="#7a7268" font-family="Cairo" font-size="11">الخلية المستهدفة ↑</text>
+
+    <!-- Arrow -->
+    <line x1="220" y1="137" x2="262" y2="137" stroke="#1e5c3a" stroke-width="2.5" marker-end="url(#m4)"/>
+
+    <!-- Read action -->
+    <rect x="265" y="100" width="200" height="80" rx="10" fill="#fff" stroke="#1e5c3a" stroke-width="2.5"/>
+    <text x="365" y="122" text-anchor="middle" fill="#1e5c3a" font-family="JetBrains Mono" font-size="9" letter-spacing="1">READ FROM EXCEL</text>
+    <text x="365" y="142" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="13" font-weight="700">Read from Excel</text>
+    <text x="365" y="158" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="10">worksheet</text>
+    <rect x="280" y="164" width="170" height="10" rx="4" fill="#edf5f0" stroke="#1e5c3a" stroke-width="1"/>
+    <text x="365" y="173" text-anchor="middle" fill="#1e5c3a" font-family="JetBrains Mono" font-size="8">Col:A · Row:%RowNumber%</text>
+
+    <!-- Arrow to variable -->
+    <line x1="465" y1="137" x2="502" y2="137" stroke="#1e5c3a" stroke-width="2.5" marker-end="url(#m4)"/>
+
+    <!-- Variable result -->
+    <rect x="505" y="100" width="175" height="80" rx="10" fill="#f2eef8" stroke="#4a1a6b" stroke-width="2.5"/>
+    <text x="592" y="122" text-anchor="middle" fill="#4a1a6b" font-family="JetBrains Mono" font-size="9">يتحفظ في</text>
+    <text x="592" y="148" text-anchor="middle" fill="#4a1a6b" font-family="JetBrains Mono" font-size="16" font-weight="700">%ServiceNumber%</text>
+    <rect x="520" y="158" width="145" height="16" rx="5" fill="#4a1a6b"/>
+    <text x="592" y="170" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700">"TK-00142"</text>
+
+    <!-- Usage arrow down -->
+    <line x1="592" y1="180" x2="592" y2="220" stroke="#4a1a6b" stroke-width="2" stroke-dasharray="5,3"/>
+    <rect x="490" y="222" width="200" height="44" rx="8" fill="#eaf5f3" stroke="#1a7a6e" stroke-width="2"/>
+    <text x="590" y="240" text-anchor="middle" fill="#1a7a6e" font-family="Cairo" font-size="11" font-weight="700">Populate text field</text>
+    <text x="590" y="258" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="10">Text: %ServiceNumber%</text>
+  </svg>
+
+  <div class="tip-box">
+    <strong>💡 الفكرة الأساسية</strong>
+    PAD بيقرأ قيمة الخلية ويحفظها في <code>%ServiceNumber%</code> — وبعدين بيستخدم نفس المتغير ده في كل Action جاية. مفيش Copy/Paste — الرقم بينتقل جوّا الـ Flow مباشرة.
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════ DOWNLOAD DETAIL ══════════ -->
+<div class="section">
+  <div class="sec-title">📥 تفصيل خطوة تحميل الملفات المسمّاة</div>
+  <div class="sec-desc">لو الملفات عندها أسماء ثابتة معروفة — بنحدد كل ملف بـ UI Element. لو الأسماء بتتغير — عندنا طريقة تانية.</div>
+
+  <svg width="700" height="320" viewBox="0 0 700 320">
+    <defs>
+      <marker id="m5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#9c7c2e"/></marker>
+      <marker id="m6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1a3a6b"/></marker>
+    </defs>
+
+    <!-- Page visual -->
+    <rect x="20" y="20" width="300" height="260" rx="10" fill="#fff" stroke="#cfc8ba" stroke-width="2"/>
+    <rect x="20" y="20" width="300" height="40" rx="10" fill="#1c1a17"/>
+    <text x="170" y="40" text-anchor="middle" fill="#c9a84c" font-family="JetBrains Mono" font-size="9" letter-spacing="1">صفحة نتيجة البحث</text>
+    <text x="170" y="55" text-anchor="middle" fill="#e8e2d8" font-family="JetBrains Mono" font-size="10">TK-00142</text>
+
+    <!-- File 1 - highlighted -->
+    <rect x="35" y="70" width="270" height="46" rx="8" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2.5"/>
+    <text x="55" y="90" fill="#9c7c2e" font-family="JetBrains Mono" font-size="12">📄</text>
+    <text x="80" y="90" fill="#1a3a6b" font-family="Cairo" font-size="13" font-weight="700">تقرير_الفحص.pdf</text>
+    <text x="80" y="108" fill="#7a7268" font-family="Cairo" font-size="11">اضغط للتحميل</text>
+    <rect x="255" y="78" width="40" height="22" rx="5" fill="#9c7c2e"/>
+    <text x="275" y="93" text-anchor="middle" fill="#fff" font-family="Cairo" font-size="10" font-weight="700">↓</text>
+    <!-- Ctrl+Click label -->
+    <text x="170" y="130" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="9">← Ctrl+Click هنا</text>
+
+    <!-- File 2 - highlighted -->
+    <rect x="35" y="138" width="270" height="46" rx="8" fill="#eef2f9" stroke="#1a3a6b" stroke-width="2"/>
+    <text x="55" y="158" fill="#1a3a6b" font-family="JetBrains Mono" font-size="12">📋</text>
+    <text x="80" y="158" fill="#1a3a6b" font-family="Cairo" font-size="13" font-weight="700">بيانات_الطلب.xlsx</text>
+    <text x="80" y="176" fill="#7a7268" font-family="Cairo" font-size="11">اضغط للتحميل</text>
+    <rect x="255" y="146" width="40" height="22" rx="5" fill="#1a3a6b"/>
+    <text x="275" y="161" text-anchor="middle" fill="#fff" font-family="Cairo" font-size="10" font-weight="700">↓</text>
+
+    <!-- File 3 -->
+    <rect x="35" y="206" width="270" height="46" rx="8" fill="#f8f4ed" stroke="#cfc8ba" stroke-width="1.5"/>
+    <text x="55" y="226" fill="#7a7268" font-family="JetBrains Mono" font-size="12">🖼</text>
+    <text x="80" y="226" fill="#7a7268" font-family="Cairo" font-size="13">صور_الموقع.zip</text>
+    <text x="80" y="244" fill="#cfc8ba" font-family="Cairo" font-size="11">مش مطلوب</text>
+
+    <!-- PAD Actions on right -->
+    <!-- Action 1: Click file 1 -->
+    <line x1="322" y1="93" x2="365" y2="93" stroke="#9c7c2e" stroke-width="2.5" marker-end="url(#m5)"/>
+    <rect x="368" y="64" width="300" height="60" rx="9" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2.5"/>
+    <text x="518" y="82" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="8" letter-spacing="1">STEP 9 — CLICK</text>
+    <text x="518" y="99" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="13" font-weight="700">Click → "تقرير_الفحص.pdf"</text>
+    <text x="518" y="116" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="9">UI Element: رابط الملف الأول</text>
+
+    <!-- Wait -->
+    <line x1="518" y1="124" x2="518" y2="142" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m5)"/>
+    <rect x="400" y="144" width="236" height="32" rx="7" fill="#1c1a17"/>
+    <text x="518" y="158" text-anchor="middle" fill="#c9a84c" font-family="JetBrains Mono" font-size="9">Wait 3 seconds</text>
+    <line x1="518" y1="176" x2="518" y2="194" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m5)"/>
+
+    <!-- Action 2: Click file 2 -->
+    <line x1="322" y1="161" x2="365" y2="180" stroke="#1a3a6b" stroke-width="2" stroke-dasharray="4,3"/>
+    <rect x="368" y="196" width="300" height="60" rx="9" fill="#eef2f9" stroke="#1a3a6b" stroke-width="2.5"/>
+    <text x="518" y="214" text-anchor="middle" fill="#1a3a6b" font-family="JetBrains Mono" font-size="8" letter-spacing="1">STEP 10 — CLICK</text>
+    <text x="518" y="231" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="13" font-weight="700">Click → "بيانات_الطلب.xlsx"</text>
+    <text x="518" y="248" text-anchor="middle" fill="#4a4540" font-family="JetBrains Mono" font-size="9">UI Element: رابط الملف الثاني</text>
+
+    <line x1="518" y1="256" x2="518" y2="290" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m5)"/>
+    <rect x="380" y="292" width="276" height="24" rx="6" fill="#1e5c3a"/>
+    <text x="518" y="308" text-anchor="middle" fill="#fff" font-family="Cairo" font-size="11" font-weight="700">ملفان بدأوا التحميل ✅</text>
+  </svg>
+
+  <div class="warn-box">
+    <strong>⚠️ لو أسماء الملفات بتتغير مع كل رقم طلب</strong>
+    مش هتقدر تحدد UI Element بالاسم الثابت — الحل: استخدم <code>Get links on web page</code> واجيب كل الروابط في الصفحة، وبعدين اعمل Loop يفلتر اللي اسمه يحتوي على الامتداد المطلوب (.pdf / .xlsx) ويضغط عليه.
+  </div>
+
+  <div class="tip-box">
+    <strong>💡 تنظيم الملفات بعد التحميل</strong>
+    بدل ما الملفات تتحفظ كلها في Downloads مع بعض — عمل مجلد باسم رقم الطلب: <br><code>%SaveFolder%\%ServiceNumber%\</code><br>
+    كده كل رقم طلب عنده مجلده الخاص بملفاته.
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════ LOOP UPGRADE ══════════ -->
+<div class="section">
+  <div class="sec-title">🔄 ترقية للـ Flow — Loop على أكتر من رقم طلب</div>
+  <div class="sec-desc">لو عندك 10 أرقام طلبات في Excel وعايز الـ Flow يعمل نفس العملية لكل واحد تلقائياً</div>
+
+  <svg width="700" height="360" viewBox="0 0 700 360">
+    <defs>
+      <marker id="m7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#9c7c2e"/></marker>
+      <marker id="m8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#4a1a6b"/></marker>
+    </defs>
+
+    <!-- STEP 0: Read all rows -->
+    <rect x="150" y="14" width="400" height="54" rx="10" fill="#1c1a17"/>
+    <text x="350" y="34" text-anchor="middle" fill="#c9a84c" font-family="JetBrains Mono" font-size="9" letter-spacing="2">STEP 1 — READ ALL DATA</text>
+    <text x="350" y="54" text-anchor="middle" fill="#fff" font-family="Cairo" font-size="14" font-weight="700">Read from Excel worksheet → كل الأرقام</text>
+    <text x="350" y="68" text-anchor="middle" fill="#6a8a6a" font-family="JetBrains Mono" font-size="9">Retrieve: All available values · Store: %AllOrders%</text>
+    <line x1="350" y1="78" x2="350" y2="100" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m7)"/>
+
+    <!-- LOOP BOX -->
+    <rect x="50" y="102" width="600" height="220" rx="12" fill="none" stroke="#4a1a6b" stroke-width="2.5" stroke-dasharray="8,4"/>
+    <text x="350" y="122" text-anchor="middle" fill="#4a1a6b" font-family="JetBrains Mono" font-size="10" letter-spacing="2" font-weight="700">FOR EACH %CurrentOrder% IN %AllOrders%</text>
+
+    <!-- Inside loop -->
+    <rect x="150" y="130" width="400" height="46" rx="9" fill="#eaf5f3" stroke="#1a7a6e" stroke-width="2"/>
+    <text x="350" y="148" text-anchor="middle" fill="#1a7a6e" font-family="JetBrains Mono" font-size="9" letter-spacing="1">INSIDE LOOP</text>
+    <text x="350" y="166" text-anchor="middle" fill="#1a7a6e" font-family="Cairo" font-size="13" font-weight="700">Open Chrome → Search for %CurrentOrder%</text>
+    <line x1="350" y1="176" x2="350" y2="196" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m7)"/>
+
+    <rect x="150" y="198" width="400" height="46" rx="9" fill="#fff8e8" stroke="#9c7c2e" stroke-width="2"/>
+    <text x="350" y="216" text-anchor="middle" fill="#9c7c2e" font-family="JetBrains Mono" font-size="9" letter-spacing="1">INSIDE LOOP</text>
+    <text x="350" y="234" text-anchor="middle" fill="#1c1a17" font-family="Cairo" font-size="13" font-weight="700">Download files → Move to %SaveFolder%\%CurrentOrder%</text>
+    <line x1="350" y1="244" x2="350" y2="264" stroke="#9c7c2e" stroke-width="2" marker-end="url(#m7)"/>
+
+    <rect x="150" y="266" width="400" height="46" rx="9" fill="#fdf0f0" stroke="#8b2020" stroke-width="2"/>
+    <text x="350" y="284" text-anchor="middle" fill="#8b2020" font-family="JetBrains Mono" font-size="9" letter-spacing="1">INSIDE LOOP</text>
+    <text x="350" y="302" text-anchor="middle" fill="#8b2020" font-family="Cairo" font-size="13" font-weight="700">Close Chrome → العودة للأمر التالي</text>
+
+    <text x="66" y="340" fill="#4a1a6b" font-family="JetBrains Mono" font-size="10" font-weight="700">END LOOP</text>
+
+    <!-- Loop back arrow -->
+    <path d="M 650 302 L 680 302 L 680 160 L 655 160" stroke="#4a1a6b" stroke-width="2" fill="none" stroke-dasharray="5,3" marker-end="url(#m8)"/>
+    <text x="685" y="236" fill="#4a1a6b" font-family="Cairo" font-size="11" font-weight="700" transform="rotate(90 685 236)">بكرر للأمر الجاي</text>
+  </svg>
+
+  <div class="func-box">
+    <strong>🎯 وظيفة ترقية Loop</strong>
+    بدل ما تشغّل الـ Flow 10 مرات يدوياً لكل رقم طلب — بنعمل Loop: PAD يقرأ كل الأرقام من Excel مرة واحدة، وبعدين يلف عليهم واحد واحد ويعمل نفس العملية (بحث + تحميل ملفات + حفظ) لكل رقم تلقائياً. في الآخر عندك مجلد لكل طلب بملفاته الكاملة.
+  </div>
+</div>
+
+</body>
+</html>
